@@ -46,13 +46,23 @@ jobs:
         run: |
           jq -n --arg u "$NEON_DATABASE_URL" '{NEON_DATABASE_URL: $u}' > env.json
 
-      - name: Compiler (sans signature)
-        run: flutter build ios --release --no-codesign --dart-define-from-file=env.json
+      - name: Préparer le projet iOS (config + pods)
+        run: |
+          flutter build ios --release --config-only --no-codesign --dart-define-from-file=env.json
+          cd ios && pod install
+
+      - name: Compiler avec xcodebuild (signature désactivée)
+        run: |
+          cd ios
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+            -sdk iphoneos -derivedDataPath ../build/ios_out \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" build
 
       - name: Fabriquer le .ipa
         run: |
           mkdir Payload
-          cp -R build/ios/iphoneos/Runner.app Payload/
+          cp -R build/ios_out/Build/Products/Release-iphoneos/Runner.app Payload/
           zip -qr e_caissier.ipa Payload
 
       - uses: actions/upload-artifact@v4
