@@ -1,0 +1,61 @@
+name: Build iOS (.ipa non signé)
+
+# Lancement manuel : GitHub → onglet « Actions » → « Build iOS » → « Run workflow »
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Générer les dossiers ios/ (sans toucher à lib/ ni pubspec.yaml)
+        run: |
+          cp pubspec.yaml /tmp/pubspec.keep
+          cp -R lib /tmp/lib.keep
+          flutter create . --org com.caisse --project-name e_caissier --platforms=ios
+          cp /tmp/pubspec.keep pubspec.yaml
+          rm -rf lib && cp -R /tmp/lib.keep lib
+
+      - name: Dépendances et icône
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons || true
+
+      - name: Autoriser la caméra, nom de l'app, iOS 15.5
+        run: |
+          PLIST=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :NSCameraUsageDescription" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string La caméra sert uniquement à scanner les codes-barres et QR codes des produits." "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Caisse" "$PLIST" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Caisse" "$PLIST"
+          if [ -f ios/Podfile ]; then
+            sed -i '' "s/^# platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
+            sed -i '' "s/^platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
+          fi
+
+      - name: Créer env.json depuis le secret NEON_DATABASE_URL
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: jq -n --arg u "$NEON_DATABASE_URL" '{NEON_DATABASE_URL: $u}' > env.json
+
+      - name: Compiler (sans signature)
+        run: flutter build ios --release --no-codesign --dart-define-from-file=env.json
+
+      - name: Fabriquer le .ipa
+        run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr e_caissier.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e_caissier-ipa
+          path: e_caissier.ipa
+          retention-days: 7
