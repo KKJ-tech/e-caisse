@@ -1,0 +1,47 @@
+name: e_caissier
+description: Caisse libre-service (conversion Flutter de l'application Kotlin e-caissier).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  provider: ^6.1.2                 # état de l'application (remplace le ViewModel)
+  sqflite: ^2.3.3                  # base locale SQLite (remplace Room)
+  path: ^1.9.0
+  postgres: ^3.4.0                 # connexion directe à Neon (remplace JDBC)
+  decimal: ^3.0.2                  # montants exacts (remplace BigDecimal)
+  cryptography: ^2.7.0             # PBKDF2-HMAC-SHA256 (même format que la version Kotlin)
+  cryptography_flutter: ^2.3.2     # accélération native iOS/Android du PBKDF2
+  connectivity_plus: ^6.0.5        # présence d'Internet
+  mobile_scanner: ^6.0.2           # caméra + lecture codes-barres / QR (remplace CameraX + ML Kit)
+  qr_flutter: ^4.1.0               # QR code du paiement Mobile Money (remplace ZXing)
+  path_drawing: ^1.0.1             # icônes SVG de la maquette
+  uuid: ^4.4.0
+  url_launcher: ^6.3.0             # ouvrir les réglages iOS si la caméra est refusée
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  ios: true
+  android: true
+  image_path: assets/icon/icon.png
+  remove_alpha_ios: true
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: DmSerif
+      fonts:
+        - asset: assets/fonts/dm_serif_display.ttf
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/manrope.ttf
