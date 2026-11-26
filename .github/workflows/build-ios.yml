@@ -43,7 +43,8 @@ jobs:
       - name: Créer env.json depuis le secret NEON_DATABASE_URL
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-        run: jq -n --arg u "$NEON_DATABASE_URL" '{NEON_DATABASE_URL: $u}' > env.json
+        run: |
+          jq -n --arg u "$NEON_DATABASE_URL" '{NEON_DATABASE_URL: $u}' > env.json
 
       - name: Compiler (sans signature)
         run: flutter build ios --release --no-codesign --dart-define-from-file=env.json
