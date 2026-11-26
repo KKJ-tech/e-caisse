@@ -836,7 +836,7 @@ class CaisseController extends ChangeNotifier {
 
   /// Ajoute un produit dont le code vient du scan, avec stock initial et seuil d'alerte.
   Future<void> addScannedProductToCatalog(
-    String code, String name, int price, int stock, int threshold, [void Function(bool) onResult = _ignore],
+    String code, String name, int price, int stock, int threshold, [void Function(bool) onResult = _ignore,],
   ) async {
     final uid = _userUuid;
     if (uid == null || code.trim().isEmpty || name.trim().isEmpty || price <= 0) {
